@@ -99,6 +99,16 @@
       "key": "pendingProId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "duplicateAttemptKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jobId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -112,8 +122,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/offers/OFFER-BD-88412",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "offers", "OFFER-BD-88412"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "offers",
+                "OFFER-BD-88412"
+              ]
             }
           }
         },
@@ -153,8 +169,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/3ds/init",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "3ds", "init"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "3ds",
+                "init"
+              ]
             }
           }
         },
@@ -190,8 +213,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/3ds/callback",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "3ds", "callback"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "3ds",
+                "callback"
+              ]
             }
           }
         },
@@ -202,8 +232,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{paymentRef}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "{{paymentRef}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentRef}}"
+              ]
             }
           }
         },
@@ -214,8 +250,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{paymentRef}}/release",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "{{paymentRef}}", "release"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentRef}}",
+                "release"
+              ]
             }
           }
         },
@@ -226,8 +269,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{paymentRef}}/dispute",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "{{paymentRef}}", "dispute"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentRef}}",
+                "dispute"
+              ]
             }
           }
         },
@@ -247,8 +297,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{paymentRef}}/refund",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "{{paymentRef}}", "refund"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentRef}}",
+                "refund"
+              ]
             }
           }
         },
@@ -268,8 +325,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/{{paymentRef}}/refund",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "{{paymentRef}}", "refund"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{paymentRef}}",
+                "refund"
+              ]
             }
           }
         }
@@ -285,8 +349,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/dev/reset",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "dev", "reset"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dev",
+                "reset"
+              ]
             }
           }
         },
@@ -320,8 +391,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -366,9 +444,24 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/requests?scope=active",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "requests"],
-              "query": [{ "key": "as", "value": "CUSTOMER" }, { "key": "scope", "value": "active" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "as",
+                  "value": "CUSTOMER"
+                },
+                {
+                  "key": "scope",
+                  "value": "active"
+                }
+              ]
             }
           }
         },
@@ -399,8 +492,16 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/requests/{{requestId}}/offers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "requests", "{{requestId}}", "offers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "requests",
+                "{{requestId}}",
+                "offers"
+              ]
             }
           }
         },
@@ -444,8 +545,16 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/payments/3ds/init",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "payments", "3ds", "init"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "3ds",
+                "init"
+              ]
             }
           }
         },
@@ -481,8 +590,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/3ds/callback",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "payments", "3ds", "callback"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "3ds",
+                "callback"
+              ]
             }
           }
         },
@@ -498,8 +614,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/payments/{{appPaymentRef}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "payments", "{{appPaymentRef}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "{{appPaymentRef}}"
+              ]
             }
           }
         }
@@ -539,8 +662,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -574,8 +704,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -610,8 +747,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -627,8 +771,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
             }
           }
         }
@@ -644,8 +794,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/categories",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "categories"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
             }
           }
         },
@@ -656,8 +812,16 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/categories/plumbing/questions",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "categories", "plumbing", "questions"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "plumbing",
+                "questions"
+              ]
             }
           }
         },
@@ -668,8 +832,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/districts",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "districts"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "districts"
+              ]
             }
           }
         }
@@ -690,9 +860,24 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/requests?scope=active",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "requests"],
-              "query": [{ "key": "as", "value": "CUSTOMER" }, { "key": "scope", "value": "active" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "as",
+                  "value": "CUSTOMER"
+                },
+                {
+                  "key": "scope",
+                  "value": "active"
+                }
+              ]
             }
           }
         },
@@ -708,8 +893,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/pro/feed",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "pro", "feed"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pro",
+                "feed"
+              ]
             }
           }
         },
@@ -725,8 +917,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/pro/offers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "pro", "offers"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pro",
+                "offers"
+              ]
             }
           }
         },
@@ -742,8 +941,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/pro/earnings",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "pro", "earnings"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pro",
+                "earnings"
+              ]
             }
           }
         },
@@ -759,9 +965,24 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/jobs?as=CUSTOMER&scope=active",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "jobs"],
-              "query": [{ "key": "as", "value": "CUSTOMER" }, { "key": "scope", "value": "active" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "as",
+                  "value": "CUSTOMER"
+                },
+                {
+                  "key": "scope",
+                  "value": "active"
+                }
+              ]
             }
           }
         }
@@ -782,8 +1003,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/stats",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "stats"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "stats"
+              ]
             }
           }
         },
@@ -813,8 +1041,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/applications?status=PENDING_REVIEW",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "applications"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications"
+              ],
               "query": [
                 {
                   "key": "status",
@@ -850,8 +1085,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/complaints",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "complaints"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "complaints"
+              ]
             }
           }
         },
@@ -867,8 +1109,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "users"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
             }
           }
         },
@@ -884,8 +1133,15 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/payments",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "admin", "payments"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payments"
+              ]
             }
           }
         }
@@ -906,8 +1162,14 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/notifications",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "notifications"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications"
+              ]
             }
           }
         },
@@ -931,8 +1193,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/notifications/read",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "notifications", "read"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "notifications",
+                "read"
+              ]
             }
           }
         },
@@ -956,8 +1225,253 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/devices",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "devices"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "devices"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Zamanlayıcı & Negatif Ödeme / Güvenlik Testleri",
+      "item": [
+        {
+          "name": "Negatif 1: Geçersiz Kart Numarası — Luhn Hatası (400 INVALID_CARD)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400 Bad Request ve INVALID_CARD döner\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().code).to.eql(\"INVALID_CARD\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerId\": \"OFFER-BD-88412\",\n  \"attemptKey\": \"{{$guid}}\",\n  \"cardHolderName\": \"Hakan Kuvan\",\n  \"cardNumber\": \"4111111111111112\",\n  \"expireMonth\": \"07\",\n  \"expireYear\": \"2044\",\n  \"cvc\": \"000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/3ds/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "3ds",
+                "init"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Negatif 2: Mükerrer Ödeme Denemesi — Aynı attemptKey (409 DUPLICATE_ATTEMPT)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.collectionVariables.get(\"baseUrl\") || \"http://localhost:8090\";",
+                  "const dupKey = \"dup-\" + Date.now();",
+                  "pm.collectionVariables.set(\"duplicateAttemptKey\", dupKey);",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/payments/3ds/init\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ offerId: \"OFFER-BD-88412\", attemptKey: dupKey, cardHolderName: \"Hakan Kuvan\", cardNumber: \"5258640000000001\", expireMonth: \"07\", expireYear: \"2044\", cvc: \"000\" }) }",
+                  "}, function () {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409 Conflict ve DUPLICATE_ATTEMPT döner\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().code).to.eql(\"DUPLICATE_ATTEMPT\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offerId\": \"OFFER-BD-88412\",\n  \"attemptKey\": \"{{duplicateAttemptKey}}\",\n  \"cardHolderName\": \"Hakan Kuvan\",\n  \"cardNumber\": \"5258640000000001\",\n  \"expireMonth\": \"07\",\n  \"expireYear\": \"2044\",\n  \"cvc\": \"000\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/3ds/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "3ds",
+                "init"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Negatif 3: Yetkisiz Admin Erişimi — Müşteri Token ile (403 FORBIDDEN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Normal müşteri /admin/payments ucuna erişemez (403 FORBIDDEN)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(pm.response.json().code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "payments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Negatif 4: Kimliksiz Korumalı Uç Nokta (401 UNAUTHORIZED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token olmadan /api/v1/me 401 UNAUTHORIZED döner\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Negatif 5: Olmayan / Başkasının Ödeme Kaydı (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bilinmeyen ödeme ref 404 NOT_FOUND döner\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/00000000-0000-0000-0000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "00000000-0000-0000-0000-000000000000"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Zamanlayıcı: 48 Saat Otomatik Havuz Çözme Demo Saati (POST /api/v1/dev/jobs/{{jobId}}/payment/fast-forward)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dev/jobs/{{jobId}}/payment/fast-forward",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "dev",
+                "jobs",
+                "{{jobId}}",
+                "payment",
+                "fast-forward"
+              ]
             }
           }
         }
