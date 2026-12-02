@@ -96,7 +96,7 @@ class PaymentAutoReleaseWireMockTest extends PaymentApiTestBase {
     }
 
     @Test
-    @DisplayName("[UC09, UC13] 48 saat dolduğunda Craftgate'te iade varsa para ustaya AKTARILMAZ: iş COMPLETED, emanet LOCKED + PAYOUT_NEEDS_REVIEW (released=false); admin inceleme listesinde görünür, sweeper dokunmaz")
+    @DisplayName("[UC09] 48 saat dolduğunda Craftgate'te iade varsa para ustaya AKTARILMAZ: iş COMPLETED, emanet LOCKED + PAYOUT_NEEDS_REVIEW (released=false); admin inceleme listesinde görünür, sweeper dokunmaz")
     void refundSeenAtCraftgateBlocksPayoutAndNeedsReview() throws Exception {
         Paid p = deliveredJob("500", "100");
         long pid = p.craftgatePaymentId();

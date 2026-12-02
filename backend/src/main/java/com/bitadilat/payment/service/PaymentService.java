@@ -235,8 +235,10 @@ public class PaymentService {
             payment.fail(e.getMessage());
             repository.save(payment);
             events.record(payment, EscrowEventType.FAILED, null, "SYSTEM", payment.getErrorCode());
-            if (e.isConnectionProblem()) {
-                throw e; // Craftgate'e ulaşılamadı: kart reddi değil, 502 GATEWAY_ERROR (sözleşme)
+            if (!e.isCardDeclined()) {
+                // Craftgate'e ulaşılamadı veya Craftgate/banka sistem hatası verdi: kart reddi değil, 502 GATEWAY_ERROR
+                // (sözleşme). Yalnızca gerçek kart/banka reddi 402 PAYMENT_DECLINED olur.
+                throw e;
             }
             throw new PaymentDeclinedException(payment.getRef(), e.getMessage());
         }

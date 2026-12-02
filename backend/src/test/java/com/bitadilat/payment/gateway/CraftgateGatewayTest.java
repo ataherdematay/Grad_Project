@@ -110,6 +110,69 @@ class CraftgateGatewayTest {
     }
 
     /**
+     * Hata 1: hash alanı olmayan callback. SDK (1.0.82) is3DSecureCallbackVerified içinde NullPointerException atıyordu;
+     * imzasız callback sahte callback gibi reddedilmeli (false), istisna yayılmamalı. Gerçek SDK nesnesi kullanılır
+     * (ağ çağrısı yok).
+     */
+    @Test
+    void callbackWithoutHashIsRejectedNotThrown() {
+        CraftgateGateway signed = new CraftgateGateway(
+                new Craftgate("k", "s", "https://sandbox-api.craftgate.io"), "callback-key");
+        java.util.Map<String, String> params = new java.util.HashMap<>(java.util.Map.of(
+                "status", "SUCCESS", "completeStatus", "WAITING", "paymentId", "1", "conversationId", "c"));
+        assertThat(signed.isCallbackAuthentic(params)).isFalse();
+        params.put("hash", "");
+        assertThat(signed.isCallbackAuthentic(params)).isFalse();
+        params.put("hash", "0".repeat(64));
+        assertThat(signed.isCallbackAuthentic(params)).isFalse();
+    }
+
+    private com.bitadilat.payment.exception.GatewayException initFailure(io.craftgate.exception.CraftgateException e) {
+        org.mockito.Mockito.doThrow(e).when(payment).init3DSPayment(org.mockito.ArgumentMatchers.any());
+        Throwable t = org.assertj.core.api.Assertions.catchThrowable(() -> gateway.init3ds(
+                new PaymentGateway.ThreeDsRequest(new java.math.BigDecimal("100.00"), "conv", "ref", "item",
+                        "http://localhost/cb", new PaymentGateway.CardDetails("A B", "5258640000000001", "12", "2044",
+                        "000"))));
+        assertThat(t).isInstanceOf(com.bitadilat.payment.exception.GatewayException.class);
+        return (com.bitadilat.payment.exception.GatewayException) t;
+    }
+
+    /**
+     * Hata 2: Craftgate HTTP 5xx + yapılandırılmış hata gövdesi ({"errors":{"errorGroup":"UNKNOWN"}}) kart reddi değildir
+     * (402 değil 502); "farklı kart deneyin" denmez. Yalnızca tanınan kart/banka reddi grupları kart reddidir.
+     */
+    @Test
+    void onlyRealCardDeclineGroupsAreCardDeclines() {
+        var system = initFailure(new io.craftgate.exception.CraftgateException("5000", "Internal error", "UNKNOWN"));
+        assertThat(system.isCardDeclined()).isFalse();
+        assertThat(system.isConnectionProblem()).isFalse();
+        assertThat(system.getMessage()).doesNotContain("kart");
+
+        var noGroup = initFailure(new io.craftgate.exception.CraftgateException("5000", "Internal error", null));
+        assertThat(noGroup.isCardDeclined()).isFalse();
+        var bankSystem = initFailure(new io.craftgate.exception.CraftgateException(
+                "10096", "System error", "COMMUNICATION_OR_SYSTEM_ERROR"));
+        assertThat(bankSystem.isCardDeclined()).isFalse();
+        var connection = initFailure(new io.craftgate.exception.CraftgateException(new java.io.IOException("reset")));
+        assertThat(connection.isCardDeclined()).isFalse();
+        assertThat(connection.isConnectionProblem()).isTrue();
+
+        var funds = initFailure(new io.craftgate.exception.CraftgateException(
+                "10051", "Not sufficient funds", "NOT_SUFFICIENT_FUNDS"));
+        assertThat(funds.isCardDeclined()).isTrue();
+        assertThat(funds.getMessage()).contains("bakiyesi");
+        var cvc = initFailure(new io.craftgate.exception.CraftgateException("10084", "Invalid CVC", "INVALID_CVC2"));
+        assertThat(cvc.isCardDeclined()).isTrue();
+        // Gerçek sandbox'ta banka reddi grupsuz gelir ama sağlayıcı (banka) kodu taşır: 4350 + providerCode 666.
+        var bank = initFailure(new io.craftgate.exception.CraftgateException(
+                "4350", "3DSecure ödeme başlatılamadı", null, "666", "declined"));
+        assertThat(bank.isCardDeclined()).isTrue();
+        var bankDown = initFailure(new io.craftgate.exception.CraftgateException(
+                "4350", "x", "ISSUER_OR_SWITCH_INOPERATIVE", "91", "issuer down"));
+        assertThat(bankDown.isCardDeclined()).isFalse();
+    }
+
+    /**
      * "sandbox-demo" API anahtarı önekli sahte (bellek içi) kip: Craftgate'e hiç gitmez, timeline'da DEMO görünür.
      * Prod'da bu önek ProdConfigValidator ile reddedilir (ProdReadinessUnitTest).
      */

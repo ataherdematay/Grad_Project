@@ -137,14 +137,13 @@ class PaymentRefundAndDisputeWireMockTest extends PaymentApiTestBase {
         CraftgateMock.server().setScenarioState(scenario, "REFUNDED");
         assertThat(detail.get("payment").get("status").asString()).isEqualTo("LOCKED");
         assertThat(detail.get("payment").get("pendingAction").asString()).isEqualTo("REFUND");
-        // JDK'nın HttpURLConnection'ı koparılan POST'u bir kez kendiliğinden yeniden gönderir (sun.net.http.retryPost):
-        // iptal denemesi Craftgate'te 1 veya 2 istek olarak görünebilir; önemli olan sweeper'ın yenisini göndermemesi.
-        int sentByCancel = CraftgateMock.countPosts(CraftgateMock.REFUNDS);
-        assertThat(sentByCancel).isBetween(1, 2);
+        // Bağlantı kopan iade POST'u JDK tarafından kendiliğinden yeniden gönderilmez (sun.net.http.retryPost=false,
+        // JdkPostRetry): Craftgate'e tam olarak bir iade isteği gider.
+        assertThat(CraftgateMock.countPosts(CraftgateMock.REFUNDS)).as("iptal: Craftgate'e tek iade isteği").isEqualTo(1);
 
         sweeper.run(Instant.now().plus(Duration.ofMinutes(10)));
         assertThat(CraftgateMock.countPosts(CraftgateMock.REFUNDS)).as("sweeper ikinci iade isteği göndermemeli")
-                .isEqualTo(sentByCancel);
+                .isEqualTo(1);
         assertThat(escrowStatusOfRef(p.ref())).isEqualTo("REFUNDED_TO_CUSTOMER");
         assertThat(countRows("select count(*) from payout_ledger where payment_ref = ? and kind = 'REFUND'", p.ref()))
                 .isEqualTo(1);
@@ -182,7 +181,7 @@ class PaymentRefundAndDisputeWireMockTest extends PaymentApiTestBase {
     }
 
     @Test
-    @DisplayName("[UC11, UC13] Craftgate'te toplam kadar iade görünüyor ama durum 'tam iade' değil (tutarsız): para GÖNDERİLMEZ, kayıt REFUND_NEEDS_REVIEW ile elle incelemeye düşer ve admin listesinde görünür")
+    @DisplayName("[UC11] Craftgate'te toplam kadar iade görünüyor ama durum 'tam iade' değil (tutarsız): para GÖNDERİLMEZ, kayıt REFUND_NEEDS_REVIEW ile elle incelemeye düşer ve admin listesinde görünür")
     void inconsistentRefundStateSendsNoMoneyAndGoesToReview() throws Exception {
         Paid p = paidJob("500", "100");
         long pid = p.craftgatePaymentId();

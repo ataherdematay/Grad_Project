@@ -1,7 +1,9 @@
 package com.bitadilat.it.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+import com.bitadilat.payment.service.PaymentService;
 import com.github.tomakehurst.wiremock.verification.LoggedRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -17,6 +20,9 @@ import tools.jackson.databind.JsonNode;
  * (WireMock). Uçtan uca zincir: kayıt/giriş → talep → teklif → ödeme → banka dönüşü → kabul → randevu → teslim → onay.
  */
 class PaymentHappyPathWireMockTest extends PaymentApiTestBase {
+
+    @Autowired
+    PaymentService paymentService;
 
     @Test
     @DisplayName("[UC01-UC05, UC08-UC09] Mutlu yol: giriş → talep → teklif → 3DS ödeme → callback → LOCKED → teslim → onay → RELEASED_TO_PRO; "
@@ -207,7 +213,7 @@ class PaymentHappyPathWireMockTest extends PaymentApiTestBase {
     }
 
     @Test
-    @DisplayName("[UC05, NFR-SEC] Sahte callback: yanlış/eksik imza, bilinmeyen conversationId veya uyuşmayan paymentId durumu DEĞİŞTİRMEZ ve Craftgate'e hiç sorulmaz")
+    @DisplayName("[UC05] Sahte callback: yanlış/eksik imza, bilinmeyen conversationId veya uyuşmayan paymentId durumu DEĞİŞTİRMEZ ve Craftgate'e hiç sorulmaz")
     void forgedCallbacksAreRejectedAndStateUnchanged() throws Exception {
         Setup s = openRequestWithOffer("700", "300"); // 1000,00
         long pid = CraftgateMock.nextPaymentId();
@@ -220,10 +226,15 @@ class PaymentHappyPathWireMockTest extends PaymentApiTestBase {
         Api.Resp wrong = bankReturn(conv, pid, "SUCCESS", "WAITING", false);
         assertThat(wrong.status()).isEqualTo(200);
         assertThat(wrong.body()).doesNotContain(ref).contains("locked = false");
-        // 2) İmza hiç yok
-        Api.Resp unsigned = api.postForm("/api/payments/3ds/callback", Map.of("status", "SUCCESS",
-                "completeStatus", "WAITING", "paymentId", String.valueOf(pid), "conversationId", conv));
-        assertThat(unsigned.status()).isEqualTo(200);
+        // 2) İmza hiç yok (hash alanı yok): servis istisna atmadan reddeder, yanıt yanlış imzayla birebir aynıdır.
+        Map<String, String> noHash = Map.of("status", "SUCCESS", "completeStatus", "WAITING",
+                "paymentId", String.valueOf(pid), "conversationId", conv);
+        PaymentService.CallbackOutcome outcome = assertDoesNotThrow(() -> paymentService.handleCallback(noHash));
+        assertThat(outcome.ref()).isNull();
+        assertThat(outcome.locked()).isFalse();
+        Api.Resp unsigned = api.postForm("/api/payments/3ds/callback", noHash);
+        assertThat(unsigned.status()).isEqualTo(wrong.status());
+        assertThat(unsigned.body()).isEqualTo(wrong.body());
         // 3) Geçerli imza ama başka bir ödemenin conversationId'si
         assertThat(bankReturn("kayitsiz-konusma", pid, "SUCCESS", "WAITING", true).status()).isEqualTo(200);
         // 4) Geçerli imza, doğru conversationId, ama başka paymentId

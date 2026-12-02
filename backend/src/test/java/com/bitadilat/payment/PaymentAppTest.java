@@ -114,7 +114,7 @@ class PaymentAppTest extends Wave3TestBase {
     @Test
     void gatewayRejectionIs402WithRefAndFreesTheRequest() throws Exception {
         Setup s = openRequestWithOffer();
-        org.mockito.Mockito.when(gateway.init3ds(any())).thenThrow(new GatewayException("Kart reddedildi.", false));
+        org.mockito.Mockito.when(gateway.init3ds(any())).thenThrow(new GatewayException("Kart reddedildi.", false, true));
         initPaymentRaw(s.customer(), s.offerId(), newKey()).andExpect(status().isPaymentRequired())
                 .andExpect(jsonPath("$.code").value("PAYMENT_DECLINED")).andExpect(jsonPath("$.ref").exists());
         assertThat(jdbc.queryForObject("select status from escrow_payment", String.class)).isEqualTo("FAILED");

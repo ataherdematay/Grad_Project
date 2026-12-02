@@ -41,6 +41,8 @@ public class CraftgateGateway implements PaymentGateway {
     private static final String SDK_GENERAL_ERROR_CODE = "0";
     static final String REFUND_FAILED =
             "İade Craftgate'te tamamlanamadı. Lütfen biraz sonra tekrar deneyin; sorun sürerse ödeme kaydını inceleyin.";
+    static final String GATEWAY_UNAVAILABLE =
+            "Ödeme sistemine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.";
     static final String REFUND_STATUS_UNKNOWN =
             "Craftgate'teki iade durumu okunamadı; para hareketi yapılmadı. Lütfen biraz sonra tekrar deneyin.";
 
@@ -217,6 +219,11 @@ public class CraftgateGateway implements PaymentGateway {
         if (callbackKey == null || callbackKey.isBlank()) {
             return true;
         }
+        // SDK (1.0.82) hash alanı yoksa false yerine NullPointerException atar: imzasız callback sahte sayılır.
+        String hash = params == null ? null : params.get("hash");
+        if (hash == null || hash.isBlank()) {
+            return false;
+        }
         return craftgate.payment().is3DSecureCallbackVerified(callbackKey, params);
     }
 
@@ -311,10 +318,20 @@ public class CraftgateGateway implements PaymentGateway {
         } catch (CraftgateException e) {
             // SDK bağlantı hatalarını "0" koduyla bildirir; bu durumda işlemin sonucu bilinmiyor demektir.
             boolean connectionProblem = SDK_GENERAL_ERROR_CODE.equals(e.getErrorCode());
+            // Kart reddi yalnızca: tanınan kart/banka reddi grubu (NOT_SUFFICIENT_FUNDS...) ya da bankanın (sağlayıcının)
+            // kendi hata koduyla döndüğü ret (sandbox'ta grup boş, providerCode dolu: "3DSecure ödeme başlatılamadı").
+            // Craftgate'in kendi sistem hatası (ör. HTTP 5xx + {"errors":{"errorGroup":"UNKNOWN"}}), banka sistem
+            // grupları ve grupsuz/sağlayıcısız hatalar kart reddi değildir: müşteriye "farklı kart deneyin" denmez.
+            boolean cardDeclined = !connectionProblem && !PaymentErrorMessages.isSystemGroup(e.getErrorGroup())
+                    && (PaymentErrorMessages.isCardDecline(e.getErrorGroup())
+                            || (e.getProviderErrorCode() != null && !e.getProviderErrorCode().isBlank()));
             log.warn("Craftgate hatası. operation={} errorGroup={} errorCode={} description={} providerCode={}",
                     operation, e.getErrorGroup(), e.getErrorCode(), e.getErrorDescription(), e.getProviderErrorCode());
-            throw new GatewayException(message != null ? message : PaymentErrorMessages.forGroup(e.getErrorGroup()),
-                    connectionProblem);
+            String shown = message != null ? message
+                    : cardDeclined || PaymentErrorMessages.isKnownGroup(e.getErrorGroup())
+                            ? PaymentErrorMessages.forGroup(e.getErrorGroup())
+                            : GATEWAY_UNAVAILABLE;
+            throw new GatewayException(shown, connectionProblem, cardDeclined);
         }
     }
 }

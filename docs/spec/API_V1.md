@@ -449,8 +449,8 @@ Wave 2 changes:
   - An INITIALIZED payment already exists for this request → 409 `PAYMENT_IN_PROGRESS`, with one exception: if that attempt is older than 10 minutes, the server asks Craftgate about it synchronously. When Craftgate says 3DS was never finished at the bank (`INIT_THREEDS`), the old attempt becomes FAILED + `THREEDS_ABANDONED` (no money was taken; the server never called `complete3ds`) and the new attempt proceeds. If Craftgate says `CALLBACK_THREEDS`, `WAITING` or success, does not answer, or the old row is being processed right now, the answer stays 409 `PAYMENT_IN_PROGRESS`.
   - Same `attemptKey` reused → 409 `DUPLICATE_ATTEMPT`.
   - 400 `INVALID_CARD` with `field` = `holderName` | `number` | `expiry` | `cvc`.
-  - 402 `PAYMENT_DECLINED` with `ref`.
-  - 502 `GATEWAY_ERROR`.
+  - 402 `PAYMENT_DECLINED` with `ref`: only for a real card/bank decline (Craftgate error group such as `NOT_SUFFICIENT_FUNDS`, `EXPIRED_CARD`, `INVALID_CVC2`, `DO_NOT_HONOUR`), or a refusal that carries the bank's own (provider) error code.
+  - 502 `GATEWAY_ERROR`: Craftgate unreachable, Craftgate's own system error (for example HTTP 5xx with no body, or with an error body whose group is not a card decline), a bank system error (`COMMUNICATION_OR_SYSTEM_ERROR`, `ISSUER_OR_SWITCH_INOPERATIVE`, `REQUEST_TIMEOUT`, `NO_RESPONSE`, `TOO_MANY_REQUESTS`) or an unrecognised error group. The attempt is FAILED either way; no money is taken.
 - Card data is never stored or logged. This is the existing `CardValidator` and `PaymentGateway` behaviour.
 
 **Bank return**

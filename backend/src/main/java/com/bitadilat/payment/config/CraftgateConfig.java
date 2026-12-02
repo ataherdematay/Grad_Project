@@ -15,6 +15,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class CraftgateConfig {
 
+    static {
+        // Craftgate'e giden POST (iade dahil) bağlantı koptuğunda JDK tarafından ikinci kez gönderilmesin.
+        JdkPostRetry.disable();
+    }
+
     @Bean
     public Craftgate craftgateClient(
             @Value("${craftgate.api-key}") String apiKey,

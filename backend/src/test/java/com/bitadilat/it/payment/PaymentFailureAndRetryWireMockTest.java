@@ -194,21 +194,28 @@ class PaymentFailureAndRetryWireMockTest extends PaymentApiTestBase {
         outages.put("bozuk yanıt", () -> CraftgateMock.stubInitFault(Fault.MALFORMED_RESPONSE_CHUNK));
         outages.put("HTTP 502 boş gövde", () -> CraftgateMock.stubInitHttp(502, ""));
         outages.put("HTTP 500 HTML gövde", () -> CraftgateMock.stubInitHttp(500, "<html>Internal Server Error</html>"));
+        // Craftgate'in kendi sistem hatası (yapılandırılmış gövdeli 5xx) ve banka sistem hatası da kart reddi değildir.
+        outages.put("HTTP 500 Craftgate hata gövdesi", () -> CraftgateMock.stubInitHttp(500,
+                CraftgateMock.error("5000", "Internal error", "UNKNOWN")));
+        outages.put("HTTP 503 grupsuz hata gövdesi", () -> CraftgateMock.stubInitHttp(503,
+                "{\"errors\":{\"errorCode\":\"5003\",\"errorDescription\":\"Service unavailable\"}}"));
+        outages.put("banka sistem hatası", () -> CraftgateMock.stubInitHttp(400,
+                CraftgateMock.error("10096", "System error", "COMMUNICATION_OR_SYSTEM_ERROR")));
         for (Map.Entry<String, Runnable> outage : outages.entrySet()) {
             outage.getValue().run();
+            int initsBefore = CraftgateMock.countPosts(CraftgateMock.INIT);
             Api.Resp r = initPayment(s.customer(), s.offerId());
             assertThat(r.status()).as(outage.getKey() + ": " + r.body()).isEqualTo(502);
             assertThat(r.code()).as(outage.getKey()).isEqualTo("GATEWAY_ERROR");
             assertThat(r.body()).as("iç ayrıntı sızmamalı").doesNotContain("Exception").doesNotContain("craftgate.io");
+            // JDK HttpURLConnection kopan POST'u kendiliğinden yeniden göndermemeli (sun.net.http.retryPost=false)
+            assertThat(CraftgateMock.countPosts(CraftgateMock.INIT) - initsBefore)
+                    .as(outage.getKey() + ": Craftgate'e tek 3ds-init isteği").isEqualTo(1);
+            assertThat(r.json().get("message").asString()).as(outage.getKey() + ": kart suçlanmaz")
+                    .doesNotContain("farklı bir kart");
         }
-        // Craftgate hata gövdesiyle 5xx döndüğünde ödeme reddi (402) veya geçit hatası (502) beklenir; ikisi de tutarlı durum bırakır
-        CraftgateMock.stubInitHttp(500, CraftgateMock.error("5000", "Internal error", "UNKNOWN"));
-        Api.Resp structured = initPayment(s.customer(), s.offerId());
-        // Bilinen davranış (rapor: BULGU-1): SDK HTTP durumunu vermediği için yapılandırılmış 5xx hata gövdesi kart reddi
-        // (402 PAYMENT_DECLINED) olarak görünür; gövdesiz/bozuk 5xx ve bağlantı hataları ise 502'dir (yukarıda).
-        assertThat(structured.status()).isIn(402, 502);
 
-        assertThat(countRows("select count(*) from escrow_payment where status = 'FAILED'")).isEqualTo(6);
+        assertThat(countRows("select count(*) from escrow_payment where status = 'FAILED'")).isEqualTo(outages.size());
         assertThat(countRows("select count(*) from escrow_payment where status <> 'FAILED'")).isZero();
         assertThat(countRows("select count(*) from jobs")).isZero();
         assertThat(jdbc.queryForObject("select status from offers where id = ?::uuid", String.class, s.offerId()))
@@ -219,6 +226,31 @@ class PaymentFailureAndRetryWireMockTest extends PaymentApiTestBase {
         // Craftgate düzeldi: aynı teklif için ödeme alınır
         CraftgateMock.stubInit(CraftgateMock.nextPaymentId());
         assertThat(initPayment(s.customer(), s.offerId()).status()).isEqualTo(200);
+    }
+
+    @Test
+    @DisplayName("[UC05] 3DS başlatmada gerçek kart reddi (Craftgate hata grubu NOT_SUFFICIENT_FUNDS / INVALID_CVC2): 402 PAYMENT_DECLINED + ref, kullanıcı mesajı gruba göre; ödeme FAILED, teklif açık")
+    void realCardDeclineOnInitIs402WithRef() throws Exception {
+        Setup s = openRequestWithOffer("500", "100");
+
+        CraftgateMock.stubInitHttp(400, CraftgateMock.error("10051", "Not sufficient funds", "NOT_SUFFICIENT_FUNDS"));
+        Api.Resp funds = initPayment(s.customer(), s.offerId());
+        assertThat(funds.status()).as(funds.body()).isEqualTo(402);
+        assertThat(funds.code()).isEqualTo("PAYMENT_DECLINED");
+        assertThat(funds.json().get("message").asString()).contains("bakiyesi");
+        String ref = funds.json().get("ref").asString();
+        assertThat(escrowStatusOfRef(ref)).isEqualTo("FAILED");
+
+        CraftgateMock.stubInitHttp(400, CraftgateMock.error("10084", "Invalid CVC", "INVALID_CVC2"));
+        Api.Resp cvc = initPayment(s.customer(), s.offerId());
+        assertThat(cvc.status()).as(cvc.body()).isEqualTo(402);
+        assertThat(cvc.code()).isEqualTo("PAYMENT_DECLINED");
+        assertThat(cvc.json().get("message").asString()).contains("CVC");
+
+        assertThat(CraftgateMock.countPosts(CraftgateMock.INIT)).isEqualTo(2);
+        assertThat(countRows("select count(*) from jobs")).isZero();
+        assertThat(jdbc.queryForObject("select status from offers where id = ?::uuid", String.class, s.offerId()))
+                .isEqualTo("PENDING");
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.bitadilat.payment.gateway;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Craftgate hata grubunu müşterinin anlayacağı Türkçe mesaja çevirir (craftgate projesinden
@@ -20,6 +21,9 @@ public final class PaymentErrorMessages {
             "Bankaya şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.";
 
     private static final Map<String, String> BY_GROUP = new HashMap<>();
+    /** Banka/Craftgate sistem sorunu: kartla ilgili değildir, kart reddi sayılmaz. */
+    private static final Set<String> SYSTEM_GROUPS = Set.of("COMMUNICATION_OR_SYSTEM_ERROR",
+            "ISSUER_OR_SWITCH_INOPERATIVE", "REQUEST_TIMEOUT", "NO_RESPONSE", "TOO_MANY_REQUESTS");
 
     static {
         BY_GROUP.put("NOT_SUFFICIENT_FUNDS", "Kartınızın bakiyesi bu ödeme için yetersiz. Lütfen farklı bir kart deneyin.");
@@ -55,6 +59,25 @@ public final class PaymentErrorMessages {
     }
 
     private PaymentErrorMessages() {
+    }
+
+    /**
+     * Craftgate hata grubu gerçek bir kart/banka reddi mi (bakiye, limit, hatalı kart verisi, banka onaylamadı...)?
+     * Sistem/iletişim grupları, tanınmayan gruplar ve grupsuz hatalar (ör. Craftgate'in kendi 5xx hatası) kart reddi
+     * değildir.
+     */
+    public static boolean isCardDecline(String errorGroup) {
+        return isKnownGroup(errorGroup) && !SYSTEM_GROUPS.contains(errorGroup);
+    }
+
+    /** Banka/Craftgate sistem veya iletişim sorunu grubu mu (kart reddi değil)? */
+    public static boolean isSystemGroup(String errorGroup) {
+        return errorGroup != null && SYSTEM_GROUPS.contains(errorGroup);
+    }
+
+    /** Grup için özel bir mesaj var mı (kart reddi veya bilinen banka/sistem sorunu)? */
+    public static boolean isKnownGroup(String errorGroup) {
+        return errorGroup != null && BY_GROUP.containsKey(errorGroup);
     }
 
     public static String forGroup(String errorGroup) {

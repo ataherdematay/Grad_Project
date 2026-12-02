@@ -188,6 +188,7 @@ class CraftgateSandboxGatewayTest {
         GatewayException error = rejection(card("5400010000000004", "07", "2044", "000"));
         assertThat(error.getMessage()).isNotBlank().doesNotContain("5400");
         assertThat(error.isConnectionProblem()).as("banka reddi bağlantı sorunu sayılmaz").isFalse();
+        assertThat(error.isCardDeclined()).as("banka reddi kart reddidir (uygulamada 402 PAYMENT_DECLINED)").isTrue();
     }
 
     @Test
@@ -228,8 +229,8 @@ class CraftgateSandboxGatewayTest {
 
         Map<String, String> noHash = new HashMap<>(genuineShape);
         noHash.remove("hash");
-        // BULGU: hash alanı hiç yoksa SDK (1.0.82) false yerine NullPointerException atar; hiçbir durumda kabul edilmemeli.
-        assertThat(acceptedOrFalse(noHash)).isFalse();
+        // SDK (1.0.82) hash alanı yoksa NullPointerException atar; ağ geçidi bunu istisnasız reddetmeli.
+        assertThat(gateway.isCallbackAuthentic(noHash)).isFalse();
 
         // Ayarda callback anahtarı yoksa doğrulama yapılamaz ve geçilir (uygulama yine API'den doğrular).
         CraftgateGateway noKey = new CraftgateGateway(
@@ -297,14 +298,6 @@ class CraftgateSandboxGatewayTest {
             throw last;
         }
         throw new AssertionError("iade 30 sn içinde sonuçlanmadı");
-    }
-
-    private boolean acceptedOrFalse(Map<String, String> params) {
-        try {
-            return gateway.isCallbackAuthentic(params);
-        } catch (RuntimeException e) {
-            return false;
-        }
     }
 
     private static String sign(String key, Map<String, String> p) {
