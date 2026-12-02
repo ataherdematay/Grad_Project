@@ -1,6 +1,6 @@
 # BiTadilat — Test Senaryoları ve İzlenebilirlik
 
-Kod tabanı: `feature/flutter-app` c335a10 (19 Kasım 2026; ilk yazım 565bfb4). Plan: `TEST_PLAN.md`. Sonuç raporu: `TEST_REPORT_TEMPLATE.md`.
+Kod tabanı: `feature/flutter-app` c335a10 (19 Kasım 2026; ilk yazım 565bfb4). Plan: `TEST_PLAN.md`. Ödeme ağ geçidi entegrasyon testleri (UC05, UC09, UC11, UC13): `INTEGRATION_TESTS.md`. Sonuç raporu: `TEST_REPORT_TEMPLATE.md`.
 
 ## Okuma kılavuzu
 
@@ -8,7 +8,7 @@ Kod tabanı: `feature/flutter-app` c335a10 (19 Kasım 2026; ilk yazım 565bfb4).
 
 | Durum | Anlamı |
 |---|---|
-| Otomatik, geçti | Aşağıda adı verilen otomatik test(ler) var ve 565bfb4 üzerinde tam koşuda yeşil (c335a10: backend 354, mobil 567, admin 95, ui 27, api 112) |
+| Otomatik, geçti | Aşağıda adı verilen otomatik test(ler) var ve 565bfb4 üzerinde tam koşuda yeşil (backend 405 ve sandbox paketi 10, 3 Aralık 2026; mobil 567, admin 95, ui 27, api 112, c335a10) |
 | Kısmi | Bir kısmı otomatik test ile kapsanıyor, eksik kısım "Not" olarak yazıldı |
 | Boşluk | Otomatik test **yok**. Elle test planı ya da yeni test gerekiyor |
 | Elle, yapıldı | Elle koşuldu ve `TEST_REPORT_TEMPLATE.md` "uçtan uca doğrulamalar" bölümünde kayıtlı; otomatik değil |
@@ -264,12 +264,12 @@ Bu senaryoların **otomatik koşusu depoda yoktur** (`integration_test` dizini y
 | UC02 | Yüksek | İlk talep süresi ölçülmedi |
 | UC03 | Yüksek (API); UI nedenleri kısmi | |
 | UC04 | Yüksek | 90 sn süre ölçülmedi |
-| UC05 | Çok yüksek (ağ geçidi sahte) | Gerçek sandbox elle |
+| UC05 | Çok yüksek; ayrıca 10 gerçek sandbox + 22 WireMock entegrasyon testi (`INTEGRATION_TESTS.md`) | Başarılı kart uçtan uca ve çift deneme elle |
 | UC06, UC08 | Yüksek | |
 | UC07 | Yüksek | Websocket yok |
-| UC09 | Çok yüksek | Aktarım öncesi Craftgate kontrolü ve ertelenen aktarım testli |
+| UC09 | Çok yüksek (+4 WireMock entegrasyon testi) | Aktarım öncesi Craftgate kontrolü ve ertelenen aktarım testli |
 | UC10, UC11 | Yüksek | |
-| UC12, UC13 | Yüksek (inceleme çözümü dahil) | Gerçek sandbox iade elle yapıldı (TC-CMP-12) |
+| UC12, UC13 | Yüksek (inceleme çözümü dahil); UC11/UC13 iade ve bölüşme için gerçek sandbox (3 test) ve WireMock (8 test) entegrasyon testleri | Gerçek sandbox iade ayrıca elle yapıldı (TC-CMP-12) |
 | UC14 | Yok (otomatik) | Site yapıldı (`website/`); içerik elle gözden geçirildi, tarayıcıda görsel kontrol bekliyor |
 | Hedef 5 (gizlilik, erişim) | Yüksek | Elle sızma listesi bekliyor |
 | Hedef 6 (kullanılabilirlik) | Yok | Çalışma yapılmadı |

@@ -35,14 +35,16 @@ Amaç, RAD'daki 14 kullanım durumunun (UC01–UC14), 7 hedefin başarı ölçü
 | Seviye | Ne sınanır | Araç | Nerede | Otomatik mi |
 |---|---|---|---|---|
 | Birim | Saf mantık: kart doğrulama (Luhn), telefon E.164, şifre kuralı, AES-GCM, para yuvarlama, token değerleri, kontrast hesabı | JUnit 5, `flutter_test` | `CardValidatorTest`, `CommonRulesTest`, `components_test.dart`, `contrast_test.dart` | Evet |
-| Entegrasyon (API + gerçek PostgreSQL) | HTTP uç noktaları, kısıtlar, işlemler, kilitler, zamanlayıcılar, durum makineleri | Spring Boot Test + MockMvc, gerçek PostgreSQL 16 (Docker varsa Testcontainers, yoksa yerel `bitadilat_test`), Mockito ile sahte `PaymentGateway` | `backend/src/test/java/com/bitadilat/**` (354 test) | Evet |
+| Entegrasyon (API + gerçek PostgreSQL) | HTTP uç noktaları, kısıtlar, işlemler, kilitler, zamanlayıcılar, durum makineleri | Spring Boot Test + MockMvc, gerçek PostgreSQL 16 (Docker varsa Testcontainers, yoksa yerel `bitadilat_test`), Mockito ile sahte `PaymentGateway` | `backend/src/test/java/com/bitadilat/**` (405 test; 22'si aşağıdaki ödeme entegrasyon paketi) | Evet |
 | Eşzamanlılık | Yarışlar: aynı talebe iki ödeme, eşzamanlı yenileme, eşzamanlı karar, eşzamanlı mesaj | Çok iş parçacıklı JUnit testleri, kısmi benzersiz indeksler, satır kilidi | `PaymentAppTest`, `AuthHardeningTest`, `AdminComplaintTest`, `ChatTest`, `RequestFlowTest`, `PaymentSweeperTest`, `JobFlowTest`, `EscrowSafetyTest`, `AdminPaymentReviewTest` | Evet |
 | İstemci paketi (sözleşme) | JSON ↔ model, uç nokta yolları, hata kodları, token yenileme interceptor'u | `flutter_test`, sahte `HttpClientAdapter` | `packages/bitadilat_api/test` (112 test) | Evet |
 | Widget / ekran | Ekran akışları, doğrulama, hata durumları, rota korumaları, TR/EN, 320 px ve 2x yazı taşma | `flutter_test` widget testleri, sahte HTTP bağdaştırıcısı (`FakeAdapter`) | `apps/mobile/test` (567), `apps/admin/test` (95), `packages/bitadilat_ui/test` (27) | Evet |
 | Üretim hazırlığı | `prod` profili: varsayılan sır yok, dev bean'leri yok, callback anahtarı ve SMTP zorunlu, ilk yönetici (bootstrap) | JUnit, tam uygulama bağlamı | `prod/ProdProfileContextTest`, `ProdReadinessUnitTest`, `AdminBootstrapTest`, `common/ProdProfileConfigTest` | Evet |
 | Platform yapılandırması | iOS/Android paket kimliği, ATS istisnası yalnız Debug, ikon, izin dizeleri, depolama güvenliği | `flutter_test` dosya okuma | `platform_config_test.dart`, `secure_token_store_test.dart` | Evet |
 | Uçtan uca (Simulator ve tarayıcı) | Gerçek sunucu + gerçek uygulama: kayıt → talep → teklif → ödeme → iş → onay; admin kararı | iOS Simulator, Chrome (Flutter Web), gerçek backend + PostgreSQL | Elle ve sürücü betikleriyle | **Kısmen / elle**; depoda otomatik uçtan uca test **yok** (`integration_test` dizini yok). Önceki E2E raporları kayboldu; 25 Aralık'a kadar yeniden koşulup kayda geçirilecek |
-| Sandbox ödeme | Gerçek Craftgate sandbox: 3DS başlatma, callback, iade, kısmi iade | Craftgate sandbox test kartları, çalışan backend | Elle (aşağıda 6) | Hayır. Otomatik testlerde ağ geçidi sahtedir; `CraftgateGatewayTest` yalnızca eşleme mantığını sınar |
+| Ödeme ağ geçidi entegrasyonu (WireMock) | Backend + gerçek PostgreSQL + gerçek SDK; Craftgate HTTP düzeyinde taklit: istek gövdeleri, imza, 5xx/kopma/kaybolan yanıt, yeniden deneme, iade, bölüşme, otomatik aktarım | `@SpringBootTest(RANDOM_PORT)`, WireMock 3.13.2, `java.net.http` | `backend/src/test/java/com/bitadilat/it/payment` (22 test) | Evet (normal `./mvnw test` içinde) |
+| Sandbox ödeme (otomatik) | Gerçek Craftgate sandbox: 3DS başlatma/tamamlama, doğrulama, tam ve kısmi iade, çift iade reddi, ret kartı, callback imzası | `CraftgateSandboxGatewayTest`, `-Pcraftgate-it -Dgroups=craftgate-sandbox`; anahtar yoksa atlanır | `backend/src/test/java/com/bitadilat/payment/gateway/sandbox` (10 test) | Evet, anahtarla (3 Aralık 2026: 10/10 geçti). Strateji ve izlenebilirlik: `INTEGRATION_TESTS.md` |
+| Sandbox ödeme (elle) | Otomatik pakette olmayan senaryolar (S1-S11, aşağıda 6) | Craftgate sandbox test kartları, çalışan backend | Elle | Hayır |
 | Güvenlik | Yetkisiz erişim, token sahteciliği, kaba kuvvet, imza, IDOR, adres sızıntısı | JUnit (otomatik) + elle sızma listesi | `AuthFlowTest`, `AuthHardeningTest`, `MediaTest`, `AdminApplicationTest` | Büyük ölçüde |
 | Kullanılabilirlik | Başarı oranı, süre, SUS | Moderatörlü oturum | `USABILITY_STUDY.md` | Hayır (insanla) |
 | Performans / erişilebilirlik süresi | API okuma gecikmesi, uptime | Küçük gecikme betiği, sağlık uç noktası | **Hazır değil** | Hayır |
@@ -66,6 +68,8 @@ Komutlar:
 ```bash
 # Backend (tüm testler; yerel PostgreSQL gerekir, Docker varsa konteyner kullanılır)
 cd backend && ./mvnw -q -B test
+# Gerçek sandbox paketi (CRAFTGATE_API_KEY ve CRAFTGATE_SECRET_KEY ortamda; yoksa 10 test atlanır):
+#   cd backend && ./mvnw -B -Pcraftgate-it test -Dgroups=craftgate-sandbox
 # Paralel koşan başka bir çalışmayla çakışmamak için ayrı veritabanı:
 #   createdb bitadilat_test_x && TEST_DB_URL=jdbc:postgresql://localhost:5432/bitadilat_test_x ./mvnw -B test
 
@@ -124,6 +128,8 @@ cd packages/bitadilat_api && flutter test
 | S11 | İade edilmiş ödemede müşteri onayı (aktarım) | Aktarılmaz, `PAYOUT_NEEDS_REVIEW`; admin çözümü yalnızca izinli seçenekleri sunar |
 
 Sandbox kart numaraları Craftgate belgelerinden alınır; bu belgeye ve depoya yazılmaz. Kasım 2026'da iade ve aktarım senaryoları gerçek sandbox'ta elle koşuldu (bölüşüm, tam iade, kısmi iade + kalan, iadeden sonra aktarımın reddi; ödeme no 3275432, 3275434, 3275436, 3281697; kayıt: `TEST_REPORT_TEMPLATE.md` C.5). Ret, terk ve çift deneme (S2, S3, S9) koşulmadı. 16 Kasım 2026'da gerçek Craftgate sandbox ile uçtan uca bir koşu yapılmıştır (proje sahibinin kaydı); ayrıntılı çıktısı depoda **yoktur**, S1–S9 yeniden koşulup `TEST_REPORT` içine işlenecektir.
+
+Otomatik entegrasyon testleri (3 Aralık 2026): bu elle plandaki ödeme senaryolarının önemli bir kısmı artık otomatiktir. Ret kartı, çift iade, kısmi iade + kalan, callback imzası gerçek sandbox'ta `CraftgateSandboxGatewayTest` ile; terk, geç başarı, kesinti, kaybolan iade yanıtı, bölüşme ve otomatik aktarım WireMock paketiyle sınanır (S2, S3, S5-S8, S10, S11 için). Son koşu: backend 405 test yeşil, sandbox paketi 10/10 yeşil. Test başına UC ve alt sistem eşlemesi, bulunan hatalar ve sınırlar `INTEGRATION_TESTS.md` içindedir. Elle kalanlar: S1 (başarılı kartla uçtan uca, Simulator ile) ve S9 (aynı kartla hızlı çift deneme, UI düzeyi).
 
 ## 7. Veri yönetimi
 
@@ -198,6 +204,7 @@ Takım üyelerinin RAD'daki rol dağılımı bu projede gerçekleşen çalışma
 | Çıktı | Dosya |
 |---|---|
 | Test planı | `docs/deliverables/TEST_PLAN.md` |
+| Entegrasyon testleri (strateji, izlenebilirlik, bulunan hatalar) | `docs/deliverables/INTEGRATION_TESTS.md` |
 | Test senaryoları ve izlenebilirlik | `docs/deliverables/TEST_CASES.md` |
 | Test raporu (sayılar, sonuçlar, kusur günlüğü) | `docs/deliverables/TEST_REPORT_TEMPLATE.md` doldurulmuş kopya |
 | Kullanılabilirlik çalışması | `docs/deliverables/USABILITY_STUDY.md` + sonuç tablosu |
