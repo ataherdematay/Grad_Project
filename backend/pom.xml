@@ -143,6 +143,10 @@
 								<theme>UNICODE</theme>
 								<printStacktraceOnError>false</printStacktraceOnError>
 							</statelessTestsetInfoReporter>
+							<!-- HTML rapor ve XML'de yöntem adı yerine @DisplayName (UC numaralı) görünsün. -->
+							<statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+								<usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+							</statelessTestsetReporter>
 						</configuration>
 						<dependencies>
 							<dependency>
@@ -176,6 +180,10 @@
 								<theme>UNICODE</theme>
 								<printStacktraceOnError>false</printStacktraceOnError>
 							</statelessTestsetInfoReporter>
+							<!-- HTML rapor ve XML'de yöntem adı yerine @DisplayName (UC numaralı) görünsün. -->
+							<statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+								<usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+							</statelessTestsetReporter>
 						</configuration>
 						<dependencies>
 							<dependency>

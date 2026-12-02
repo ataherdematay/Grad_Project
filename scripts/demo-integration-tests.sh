@@ -14,7 +14,7 @@ GUIDE="$ROOT/docs/demo/INTEGRATION_TEST_DEMO.md"
 ONLY="all"; PAUSE=1; OPEN=1
 while [ $# -gt 0 ]; do
   case "$1" in
-    --only) ONLY="${2:-}"; shift 2 || true ;;
+    --only) [ $# -ge 2 ] || { echo "--only bir değer ister: sandbox veya scenarios" >&2; exit 2; }; ONLY="$2"; shift 2 ;;
     --only=*) ONLY="${1#--only=}"; shift ;;
     --no-pause) PAUSE=0; shift ;;
     --no-open) OPEN=0; shift ;;
@@ -41,7 +41,8 @@ WANT_SANDBOX=0; WANT_SCEN=0
 head1 "Ön kontroller"
 command -v java >/dev/null 2>&1 || die "Java bulunamadı. JDK 21 kurun (brew install openjdk@21)."
 JV="$(java -version 2>&1 | head -1)"
-ok "Java: $JV"
+JMAJ="$(sed -nE 's/.*version "([0-9]+).*/\1/p' <<<"$JV")"
+if [ "${JMAJ:-0}" -ge 21 ] 2>/dev/null; then ok "Java: $JV"; else die "Java 21 gerekir, bulunan: $JV (brew install openjdk@21)"; fi
 [ -x "$BACKEND/mvnw" ] || die "backend/mvnw bulunamadı: $BACKEND"
 ok "Maven: backend/mvnw (Maven Wrapper)"
 
@@ -50,13 +51,13 @@ PGHOST_="${PGHOST:-localhost}"; PGPORT_="${PGPORT:-5432}"
 if pg_isready -q -h "$PGHOST_" -p "$PGPORT_"; then
   ok "PostgreSQL erişilebilir ($PGHOST_:$PGPORT_)"
 else
-  die "PostgreSQL kapalı. Başlatın: brew services start postgresql@16"
+  die "PostgreSQL'e ulaşılamıyor ($PGHOST_:$PGPORT_). Yerel sunucuysa başlatın: brew services start postgresql@16; PGHOST/PGPORT tanımlıysa doğru olduğunu kontrol edin."
 fi
 command -v createdb >/dev/null 2>&1 && command -v dropdb >/dev/null 2>&1 || die "createdb/dropdb bulunamadı (PostgreSQL istemci araçları)."
 
 if [ "$WANT_SANDBOX" = 1 ]; then
   if [ -z "${CRAFTGATE_API_KEY:-}" ] || [ -z "${CRAFTGATE_SECRET_KEY:-}" ]; then
-    bad "CRAFTGATE_API_KEY / CRAFTGATE_SECRET_KEY tanımlı değil; gerçek sandbox testleri atlanır."
+    bad "CRAFTGATE_API_KEY / CRAFTGATE_SECRET_KEY tanımlı değil; gerçek sandbox adımı çalıştırılamaz."
     bad "Anahtarları ortama verin (değerleri yazmayın, kabuk profilinizden alın) ya da --only scenarios kullanın."
     exit 1
   fi
@@ -79,7 +80,9 @@ fi
 DBNAME="bitadilat_demo_$$_$(date +%s)"
 LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/bitadilat-demo.XXXXXX")"
 cleanup() {
-  dropdb --if-exists -h "$PGHOST_" -p "$PGPORT_" "$DBNAME" >/dev/null 2>&1 || true
+  # --force: Ctrl+C sonrası kapanmakta olan test JVM'inin bağlantısı silmeyi engellemesin (PostgreSQL 13+)
+  dropdb --if-exists --force -h "$PGHOST_" -p "$PGPORT_" "$DBNAME" >/dev/null 2>&1 \
+    || dropdb --if-exists -h "$PGHOST_" -p "$PGPORT_" "$DBNAME" >/dev/null 2>&1 || true
   rm -rf "$LOG_DIR"
 }
 trap cleanup EXIT
@@ -129,7 +132,9 @@ summary() {
     return 0
   fi
   bad "$name: $passed geçti, $RES_FAIL kaldı, $RES_SKIP atlandı (toplam $RES_TOTAL), süre ${RES_SECS} sn"
-  grep -E '^\[ERROR\]' "$LOG_DIR/$2.log" | head -25 || true
+  # Yalnızca Surefire'ın başarısız test listesi; Maven'ın "Help 1" kalıp satırları gösterilmez
+  awk '/Results:/{on=1; next} on&&/Tests run:/{exit} on&&/^\[ERROR\] ./{sub(/^\[ERROR\] /,"    "); print}' "$LOG_DIR/$2.log" | head -25 || true
+  if [ "$RES_TOTAL" = 0 ]; then tail -15 "$LOG_DIR/$2.log" | sed 's/^/    /'; fi
   return 1
 }
 pause() {
@@ -147,11 +152,14 @@ if [ "$WANT_SANDBOX" = 1 ]; then
   run_step craftgate-it -Dgroups=craftgate-sandbox
   summary "Gerçek sandbox" craftgate-it || FAILED=1
   # Panelde bulmak için Craftgate ödeme numaraları (çıktı dosyasından; anahtar içermez)
-  if ls target/surefire-reports/*Sandbox*-output.txt >/dev/null 2>&1; then
-    say ""
-    say "  Sandbox panelinde bu koşunun ödemeleri (Ödeme Numarası; conversationId her zaman 'it-' ile başlar):"
-    grep -hoE '3DS başlatıldı\. paymentId=[0-9]+ externalId=it-[^ ]*' target/surefire-reports/*Sandbox*-output.txt \
-      | sed -E 's/3DS başlatıldı\. paymentId=([0-9]+) externalId=(.*)/    \1   \2/' | head -20 || true
+  PAYS="$(grep -hoE '3DS başlatıldı\. paymentId=[0-9]+ externalId=it-[^ ]*' target/surefire-reports/*Sandbox*-output.txt 2>/dev/null \
+      | sed -E 's/3DS başlatıldı\. paymentId=([0-9]+) externalId=(.*)/    \1   \2/' | head -20 || true)"
+  say ""
+  if [ -n "$PAYS" ]; then
+    say "  Sandbox panelinde bu koşunun ödemeleri (Ödeme Numarası   externalId 'it-it-<uuid>'; conversationId 'it-<uuid>'):"
+    say "$PAYS"
+  else
+    warn "Bu koşuda Craftgate'te ödeme oluşmadı; panelde gösterilecek yeni kayıt yok."
   fi
   [ "$WANT_SCEN" = 1 ] && pause
 fi

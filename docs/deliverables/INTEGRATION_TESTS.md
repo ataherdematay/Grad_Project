@@ -38,6 +38,8 @@ cd backend && ./mvnw -B -Pcraftgate-it test -Dgroups=craftgate-sandbox
 
 Anahtar değerleri depoya, belgeye ve günlüğe yazılmaz. Sandbox her koşuda yaklaşık 10 ödeme/iade kaydı üretir (gerçek para yoktur).
 
+**Canlı gösterim.** İki paket tek komutla, ön kontrol, geçici veritabanı, okunur ağaç çıktısı (UC numaralı test adları) ve HTML raporla: `scripts/demo-integration-tests.sh` (depo kökünden; `--only sandbox|scenarios`, `--no-pause`, `--no-open`). Adım adım sunum rehberi: [docs/demo/INTEGRATION_TEST_DEMO.md](../demo/INTEGRATION_TEST_DEMO.md) ([English](../demo/INTEGRATION_TEST_DEMO.en.md)).
+
 ## 2. Son koşu sonuçları (3 Aralık 2026)
 
 | Paket | Komut | Sonuç | Süre |
