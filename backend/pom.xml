@@ -16,6 +16,8 @@
 	<properties>
 		<java.version>21</java.version>
 		<lombok.version>1.18.48</lombok.version>
+		<!-- Gerçek Craftgate sandbox testleri varsayılan çalıştırmada dışlanır; -Pcraftgate-it çalıştırır. -->
+		<excludedGroups>craftgate-sandbox</excludedGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -120,4 +122,14 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<profile>
+			<!-- Yalnızca gerçek Craftgate sandbox testleri: ./mvnw -Pcraftgate-it test (CRAFTGATE_API_KEY/SECRET_KEY gerekir) -->
+			<id>craftgate-it</id>
+			<properties>
+				<excludedGroups></excludedGroups>
+				<groups>craftgate-sandbox</groups>
+			</properties>
+		</profile>
+	</profiles>
 </project>

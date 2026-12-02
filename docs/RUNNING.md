@@ -58,6 +58,18 @@ for d in apps/mobile apps/admin packages/bitadilat_ui; do (cd $d && flutter anal
 
 Backend tests mock Craftgate (fake keys in `src/test/resources/application.properties`); no secrets are needed.
 
+### Craftgate sandbox entegrasyon testleri
+
+`backend/src/test/java/com/bitadilat/payment/gateway/sandbox` altındaki testler `CraftgateGateway` katmanını gerçek Craftgate sandbox'a (3D Secure, sorgu, tam/kısmi iade, hatalı kartlar, callback imzası) karşı çalıştırır. Etiket `craftgate-sandbox`; normal `./mvnw test` bunları dışlar. Gerçek para çekilmez, anahtarlar yazdırılmaz.
+
+```bash
+export CRAFTGATE_API_KEY=...      # sandbox anahtarı (sandbox-demo sahte kipi değil)
+export CRAFTGATE_SECRET_KEY=...
+cd backend && ./mvnw -B -Pcraftgate-it test -Dgroups=craftgate-sandbox
+```
+
+Anahtarlar tanımlı değilse, adres `sandbox-api.craftgate.io` değilse veya anahtar `sandbox-demo` ise testler atlanır. Veritabanı gerekmez. Her test adındaki UC kimliği RAD'daki kullanım senaryosuna bağlıdır.
+
 ## 5. CI
 
 `.github/workflows/backend.yml` (Java 21, Postgres 16 service, `./mvnw -B test`) and `.github/workflows/flutter.yml` (Flutter 3.47.3: analyze + test for the apps and packages, then an admin `flutter build web`) run on push and pull requests to `feature/flutter-app`, `develop` and `main`.
