@@ -215,15 +215,18 @@ public class EscrowService {
     public void refundFully(EscrowPayment payment, String actor) {
         payment.requireRefundable();
         BigDecimal amount = payment.getTotalAmount();
+        boolean alreadyRefundedAtGateway = false;
         if (payment.isSeed()) {
             requireDevForSeed();
         } else {
-            refundRemainderOnCraftgate(payment, amount);
+            alreadyRefundedAtGateway = refundRemainderOnCraftgate(payment, amount);
         }
         payment.refundFully();
         repository.saveAndFlush(payment);
         ledger(payment, amount, "REFUND");
-        events.record(payment, EscrowEventType.REFUNDED, amount, actor);
+        // Sözleşme: Craftgate iadeyi zaten yapmışsa (yanıt bize ulaşmamıştı) olay ALREADY_REFUNDED_AT_GATEWAY notunu taşır.
+        events.record(payment, EscrowEventType.REFUNDED, amount, actor,
+                alreadyRefundedAtGateway ? "ALREADY_REFUNDED_AT_GATEWAY" : null);
     }
 
     /**
@@ -294,13 +297,13 @@ public class EscrowService {
      *       gönderilmez (409 / 502).</li>
      * </ul>
      */
-    private void refundRemainderOnCraftgate(EscrowPayment payment, BigDecimal total) {
+    private boolean refundRemainderOnCraftgate(EscrowPayment payment, BigDecimal total) {
         Long paymentId = payment.getCraftgatePaymentId();
         PaymentGateway.RefundState state = gateway.refundState(paymentId);
         if (state == PaymentGateway.RefundState.FULLY_REFUNDED) {
             log.warn("Ödeme Craftgate'te zaten tam iade edilmiş; yeniden gönderilmedi, yalnızca defter işlendi. ref={}"
                     + " paymentId={}", payment.getRef(), paymentId);
-            return;
+            return true;
         }
         if (state == PaymentGateway.RefundState.REFUND_PENDING) {
             throw new GatewayException(REFUND_PENDING_MESSAGE, true);
@@ -315,7 +318,7 @@ public class EscrowService {
                         + "Lütfen biraz sonra tekrar deneyin.", true);
             }
             gateway.refundFully(paymentId, payment.getConversationId());
-            return;
+            return false;
         }
         if (already.compareTo(total) >= 0) {
             log.error("Craftgate'te toplam kadar veya fazla iade görünüyor ama durum tam iade değil; iade gönderilmedi,"
@@ -329,6 +332,7 @@ public class EscrowService {
                 + " toplam={} iadeEdilmiş={} kalan={}", payment.getRef(), paymentId, total.toPlainString(),
                 already.toPlainString(), remainder.toPlainString());
         gateway.refundPartially(paymentId, remainder, payment.getConversationId());
+        return false;
     }
 
     private static BigDecimal money(BigDecimal value) {
