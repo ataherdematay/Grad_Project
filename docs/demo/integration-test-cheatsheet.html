@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entegrasyon Testi Kopya Kağıdı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F4; --card:#FFFFFF; --ink:#14303A; --soft:#4A5F66; --line:#D9E1DD;
+  --brand:#0F4C5C; --green:#107A5B; --greenBg:#E7F3EF; --orange:#B85A16; --orangeBg:#FDF1E9;
+  --code:#0E2A33; --codeInk:#E6F1EE; --say:#F1F6FA; --sayLine:#247BA0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1A1F; --card:#13262D; --ink:#E6EEEC; --soft:#A7BCC0; --line:#24404A;
+    --brand:#7FC4D4; --green:#6FD1AE; --greenBg:#123329; --orange:#F0A56B; --orangeBg:#3A2414;
+    --code:#071419; --codeInk:#DDEBE7; --say:#12283A; --sayLine:#5BB0D6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1A1F; --card:#13262D; --ink:#E6EEEC; --soft:#A7BCC0; --line:#24404A;
+  --brand:#7FC4D4; --green:#6FD1AE; --greenBg:#123329; --orange:#F0A56B; --orangeBg:#3A2414;
+  --code:#071419; --codeInk:#DDEBE7; --say:#12283A; --sayLine:#5BB0D6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+header h1{font-size:30px;margin:0 0 6px;font-weight:800;letter-spacing:-.3px}
+header p{margin:0;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--greenBg);color:var(--green)}
+.pill.o{background:var(--orangeBg);color:var(--orange)}
+h2{font-size:20px;margin:36px 0 12px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.num{width:44px;height:44px;border-radius:12px;background:var(--brand);color:var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.step h3{margin:2px 0 4px;font-size:17px}
+.time{font-size:13px;color:var(--soft);font-weight:600}
+.do{margin:10px 0 0;color:var(--ink)}
+.do b{font-weight:700}
+.cmd{position:relative;margin:10px 0 0;background:var(--code);color:var(--codeInk);border-radius:10px;padding:12px 84px 12px 14px;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px;overflow-x:auto;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Manrope,system-ui,sans-serif;border:0;border-radius:8px;padding:6px 10px;background:#2B5866;color:#fff;cursor:pointer}
+.copy.ok{background:var(--green)}
+.see{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.see b{color:var(--ink)}
+.say{margin:10px 0 0;background:var(--say);border-left:4px solid var(--sayLine);border-radius:0 10px 10px 0;padding:10px 14px}
+.say .lbl{display:block;font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--sayLine);margin-bottom:2px}
+.say p{margin:0}
+.files{margin:8px 0 0;padding-left:20px}
+.files li{margin:2px 0}
+code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--greenBg);color:var(--ink);padding:1px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:700}
+.check{list-style:none;padding:0;margin:0}
+.check li{padding:6px 0;display:flex;gap:10px;align-items:flex-start}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--green)}
+.qa dt{font-weight:700;margin-top:12px}
+.qa dd{margin:4px 0 0;color:var(--soft)}
+.toolbar{position:fixed;top:12px;right:12px;display:flex;gap:6px}
+.toolbar button{font:600 12px Manrope,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+@media (max-width:600px){.step{grid-template-columns:1fr}.num{width:36px;height:36px;font-size:15px}.toolbar{display:none}}
+@media print{.toolbar,.copy{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="toggleTheme()">Tema</button><button onclick="window.print()">Yazdır</button></div>
+<div class="wrap">
+<header>
+<h1>Entegrasyon testleri: canlı gösterim kopya kağıdı</h1>
+<p>VS Code'da sırayla ne yazacağın, ekranda ne göreceğin ve hocaya ne söyleyeceğin. Toplam 5-7 dakika.</p>
+<div class="meta">
+<span class="pill">32 test · gerçek sandbox 10 + senaryo 22</span>
+<span class="pill">Koşu süresi ~35 sn</span>
+<span class="pill o">Gerçek para yok, yalnızca sandbox</span>
+</div>
+</header>
+
+<h2>Sunumdan önce (evde, bir kez)</h2>
+<div class="card">
+<ul class="check">
+<li><input type="checkbox"><span>VS Code: <b>File › Open Folder</b> ile <code>BiTadilat</code> klasörünü aç, <b>Terminal › New Terminal</b>.</span></li>
+<li><input type="checkbox"><span>Terminal yazısını büyüt: Settings › <code>terminal.integrated.fontSize</code> = 18. Editörde <b>Cmd +</b>.</span></li>
+<li><input type="checkbox"><span>Ortamı kontrol et (ikisi de "tamam" demeli):</span></li>
+</ul>
+<div class="cmd">pg_isready && [ -n "$CRAFTGATE_API_KEY" ] && echo "anahtar tamam"<button class="copy">Kopyala</button></div>
+<p class="see">Anahtar mesajı çıkmazsa VS Code'u tamamen kapatıp yeniden aç. PostgreSQL kapalıysa: <code>brew services start postgresql@16</code></p>
+<ul class="check" style="margin-top:10px">
+<li><input type="checkbox"><span>Isınma koşusu (Maven bağımlılıkları insin, hepsi yeşil mi gör):</span></li>
+</ul>
+<div class="cmd">scripts/demo-integration-tests.sh --no-pause --no-open<button class="copy">Kopyala</button></div>
+<ul class="check" style="margin-top:10px">
+<li><input type="checkbox"><span>Craftgate panelini dene: <code>https://sandbox-panel.craftgate.io</code> adresine kendi hesabınla gir, ısınma koşusunun yazdığı bir <b>Ödeme Numarasını</b> ara. Bulamazsan sunumda panele girme.</span></li>
+<li><input type="checkbox"><span>Şu sekmeleri aç (<b>Cmd+P</b> ile adını yaz):
+<ul class="files">
+<li><code>INTEGRATION_TESTS.md</code> → <b>Cmd+Shift+V</b> ile önizleme</li>
+<li><code>CraftgateSandboxGatewayTest.java</code></li>
+<li><code>PaymentHappyPathWireMockTest.java</code></li>
+<li><code>PaymentFailureAndRetryWireMockTest.java</code></li>
+</ul></span></li>
+<li><input type="checkbox"><span>Terminali temizle: <code>clear</code></span></li>
+</ul>
+</div>
+
+<h2>Sunum akışı</h2>
+
+<div class="card step">
+<div class="num">1</div>
+<div>
+<h3>Ne test ettiğimizi anlat <span class="time">· 1 dk</span></h3>
+<p class="do"><b>Göster:</b> <code>INTEGRATION_TESTS.md</code> önizlemesi, izlenebilirlik tablosu.</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Ödeme ağ geçidi için iki katman entegrasyon testi yazdık. Birincisi gerçek Craftgate sandbox'ına gidiyor. İkincisi backend ve gerçek PostgreSQL'i, HTTP düzeyinde taklit edilen Craftgate ile çalıştırıp her ödeme senaryosunu uçtan uca deniyor. Tablodaki her test RAD'deki bir kullanım senaryosuna ve bir alt sisteme bağlı."</p></div>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">2</div>
+<div>
+<h3>Test kodunu kısaca göster <span class="time">· 30 sn</span></h3>
+<p class="do"><b>Göster:</b> <code>CraftgateSandboxGatewayTest.java</code>, <code>@DisplayName("UC05 …")</code> satırları.</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Her testin adında senaryo numarası var: UC05 ödeme, UC11 iptal ve iade, UC13 şikayet ve kısmi iade. Testler üretimdeki Craftgate istemcimizi kullanıyor, ayrı bir sahte kod değil."</p></div>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">3</div>
+<div>
+<h3>Testleri başlat <span class="time">· 30 sn</span></h3>
+<p class="do"><b>Terminale tıkla ve yaz:</b></p>
+<div class="cmd">scripts/demo-integration-tests.sh<button class="copy">Kopyala</button></div>
+<p class="see"><b>Ekranda:</b> "Ön kontroller": Java, PostgreSQL, anahtarlar "tanımlı", adres sandbox, geçici veritabanı oluşturuldu.</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Betik önce ortamı doğruluyor. Anahtarları ekrana yazmıyor, sadece tanımlı olduğunu söylüyor. Adres sandbox olmak zorunda, yani gerçek para hareketi imkânsız. Test için geçici bir veritabanı açtı, sonunda silecek."</p></div>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">4</div>
+<div>
+<h3>Adım 1/2: gerçek Craftgate sandbox testleri <span class="time">· 1 dk</span></h3>
+<p class="see"><b>Ekranda:</b> 10 test ✔ ile, her biri UC numarasıyla. Sonra "10 geçti, 0 kaldı" ve bu koşunun <b>Ödeme Numaraları</b>.</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Bu 10 test gerçek Craftgate'e gitti: ödeme başlattı, bankanın 3D Secure sayfasını otomatik geçti, ödemeyi doğruladı, tam ve kısmi iade yaptı, ikinci iadenin reddedildiğini, ret kartını ve callback imzasını kontrol etti. Alttaki numaralar şu an Craftgate'te oluşan ödemeler."</p></div>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">5</div>
+<div>
+<h3>Craftgate panelinde göster <span class="time">· 1 dk · isteğe bağlı</span></h3>
+<p class="do"><b>Betik "Enter tuşuna basın" deyip bekliyor.</b> Tarayıcıda panel sekmesine geç, terminaldeki bir Ödeme Numarasını ara.</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"İşte testin az önce yaptığı ödeme Craftgate'in kendi panelinde. Bir kısmı iade edilmiş görünüyor, çünkü iade testleri onları geri ödedi."</p></div>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">6</div>
+<div>
+<h3>Adım 2/2: senaryo testleri <span class="time">· 1 dk</span></h3>
+<p class="do"><b>Terminale dön ve Enter'a bas.</b></p>
+<p class="see"><b>Ekranda:</b> 4 sınıf, 22 test ✔, "22 geçti, 0 kaldı".</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Burada backend ve veritabanı gerçek, sadece Craftgate yerine HTTP düzeyinde sahte bir sunucu var. Böylece gerçek sandbox'ta üretemediğimiz durumları deniyoruz: Craftgate çökerse, bağlantı koparsa, iade yanıtı kaybolursa. Craftgate'e giden isteklerin içeriğini de kontrol ediyoruz: tutar, para birimi, ödeme türü."</p></div>
+<p class="do" style="margin-top:10px"><b>Göster:</b> <code>PaymentFailureAndRetryWireMockTest.java</code></p>
+</div>
+</div>
+
+<div class="card step">
+<div class="num">7</div>
+<div>
+<h3>Rapor ve bulunan hatalar <span class="time">· 1 dk</span></h3>
+<p class="see"><b>Ekranda:</b> HTML test raporu tarayıcıda açılır, terminalde "Sonuç: Tüm adımlar geçti".</p>
+<div class="say"><span class="lbl">HOCAYA</span><p>"Bu testler 3 gerçek hata buldu ve düzelttik. Birincisi en önemlisi: bağlantı koparsa iade isteği Craftgate'e iki kez gidebiliyordu, yani müşteriye iki kez iade riski vardı. İkincisi: Craftgate'in kendi hatası müşteriye 'kartın reddedildi' diye gösteriliyordu. Üçüncüsü: imzasız bir callback sistemde hata üretiyordu. Her biri önce kırmızı bir testle kanıtlandı, sonra düzeltildi."</p></div>
+<p class="do" style="margin-top:10px"><b>Göster:</b> <code>INTEGRATION_TESTS.md</code> içinde "bulunan hatalar" bölümü.</p>
+</div>
+</div>
+
+<h2>Bir şey ters giderse</h2>
+<div class="card">
+<table>
+<tr><th style="width:30%">Durum</th><th>Ne yap</th></tr>
+<tr><td>İnternet yok / Adım 1 kırmızı</td><td>Ctrl+C, sonra <code>scripts/demo-integration-tests.sh --only scenarios</code> (anahtar ve internet gerekmez).</td></tr>
+<tr><td>"PostgreSQL'e ulaşılamıyor"</td><td><code>brew services start postgresql@16</code>, sonra tekrar çalıştır.</td></tr>
+<tr><td>"Anahtar tanımlı değil"</td><td>VS Code'u kapatıp aç ya da <code>--only scenarios</code>.</td></tr>
+<tr><td>Rapor açılmadı</td><td><code>open backend/target/reports/surefire.html</code></td></tr>
+<tr><td>Yarıda kesmek gerekti</td><td>Ctrl+C. Geçici veritabanı kendiliğinden silinir.</td></tr>
+</table>
+</div>
+
+<h2>Olası hoca soruları</h2>
+<div class="card">
+<dl class="qa">
+<dt>Neden hem taklit (WireMock) hem gerçek sandbox?</dt>
+<dd>Gerçek sandbox, Craftgate'in gerçekten böyle davrandığını kanıtlar ama onu hata vermeye zorlayamayız. WireMock çökme, kopma, kaybolan yanıt gibi durumları üretir ve giden istekleri doğrular. İkisi birbirini tamamlar.</dd>
+<dt>Gerçek para harcanıyor mu?</dt>
+<dd>Hayır. Kod yalnızca sandbox adresini kabul ediyor, betik de bunu kontrol ediyor; kartlar test kartı.</dd>
+<dt>Bu testler her değişiklikte çalışıyor mu?</dt>
+<dd>Senaryo testleri normal test paketinde (toplam 405 backend testi), anahtar ve internet istemeden CI'da her seferinde çalışıyor. Gerçek sandbox testleri ayrı bir komutla, anahtar varsa çalışıyor.</dd>
+<dt>Hangi kullanım senaryolarını kapsıyor?</dt>
+<dd>Ödeme (UC05), iptal ve iade (UC11), şikayet ve kısmi iade (UC13), otomatik aktarım ve sahte callback. Tam eşleme INTEGRATION_TESTS.md tablosunda.</dd>
+<dt>Neyi kapsamıyor?</dt>
+<dd>Craftgate'in 150 saniyelik gerçek zaman aşımı ve portal arkasındaki özel hata kartları (yetersiz bakiye, çalıntı kart) denenmedi.</dd>
+</dl>
+</div>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.parentElement.firstChild.textContent.trim();
+    try{navigator.clipboard.writeText(t).then(function(){b.textContent='Kopyalandı';b.classList.add('ok');setTimeout(function(){b.textContent='Kopyala';b.classList.remove('ok')},1500)});}catch(e){}
+  });
+});
+function toggleTheme(){
+  var r=document.documentElement;
+  var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+  r.setAttribute('data-theme',dark?'light':'dark');
+}
+</script>
+</body>
+</html>
