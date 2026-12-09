@@ -48,7 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/categories/**",
-                                "/api/v1/districts").permitAll()
+                                "/api/v1/districts", "/api/v1/health", "/health").permitAll()
                         // Medya içeriği: erişimi imza belirler (HMAC + son kullanma), Authorization gerekmez.
                         .requestMatchers(HttpMethod.GET, "/api/v1/media/*/content").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
@@ -90,7 +90,8 @@ public class SecurityConfig {
                     || path.equals("/api/v1/dev/reset")
                     || (HttpMethod.GET.matches(request.getMethod()) && path.matches("/api/v1/media/[^/]+/content"))
                     || (HttpMethod.GET.matches(request.getMethod())
-                    && (path.startsWith("/api/v1/categories") || path.equals("/api/v1/districts")));
+                    && (path.startsWith("/api/v1/categories") || path.equals("/api/v1/districts")
+                    || path.equals("/api/v1/health")));
             return publicPath ? null : delegate.resolve(request);
         };
     }

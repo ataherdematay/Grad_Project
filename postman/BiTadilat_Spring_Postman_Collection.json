@@ -11,17 +11,21 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "const baseUrl = pm.collectionVariables.get('baseUrl') || 'http://localhost:8090';",
-          "const urlStr = pm.request.url.toString();",
-          "",
-          "// Yardımcı: Senkron görünümlü otomatik login",
+          "const baseUrl = pm.collectionVariables.get(\"baseUrl\") || \"http://localhost:8090\";",
+          "function isTokenFresh(tok) {",
+          "    if (!tok || tok.split('.').length !== 3) return false;",
+          "    try {",
+          "        const payload = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+          "        return payload.exp && (payload.exp * 1000) > (Date.now() + 30000);",
+          "    } catch (e) { return false; }",
+          "}",
           "function ensureLogin(varName, email, done) {",
-          "    if (pm.collectionVariables.get(varName)) { return done(); }",
+          "    if (isTokenFresh(pm.collectionVariables.get(varName))) { return done(); }",
           "    pm.sendRequest({",
-          "        url: baseUrl + '/api/v1/auth/login',",
-          "        method: 'POST',",
-          "        header: { 'Content-Type': 'application/json' },",
-          "        body: { mode: 'raw', raw: JSON.stringify({ identifier: email, password: 'Demo1234!' }) }",
+          "        url: baseUrl + \"/api/v1/auth/login\",",
+          "        method: \"POST\",",
+          "        header: { \"Content-Type\": \"application/json\" },",
+          "        body: { mode: \"raw\", raw: JSON.stringify({ identifier: email, password: \"Demo1234!\" }) }",
           "    }, function (err, res) {",
           "        if (!err && res && res.code === 200) {",
           "            pm.collectionVariables.set(varName, res.json().accessToken);",
@@ -29,10 +33,9 @@
           "        done();",
           "    });",
           "}",
-          "",
-          "ensureLogin('adminToken', 'admin@bitadilat.test', function () {",
-          "    ensureLogin('proToken', 'mehmet@bitadilat.test', function () {",
-          "        ensureLogin('accessToken', 'ali@bitadilat.test', function () {});",
+          "ensureLogin(\"adminToken\", \"admin@bitadilat.test\", function () {",
+          "    ensureLogin(\"proToken\", \"mehmet@bitadilat.test\", function () {",
+          "        ensureLogin(\"accessToken\", \"ali@bitadilat.test\", function () {});",
           "    });",
           "});"
         ]
@@ -1471,6 +1474,161 @@
                 "{{jobId}}",
                 "payment",
                 "fast-forward"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Sağlık Kontrolü (/health) & Performans NFR (< 500 ms)",
+      "item": [
+        {
+          "name": "NFR 1: Sağlık Kontrolü & DB Gecikmesi (GET /api/v1/health)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK ve status=UP, database=UP döner\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.eql(\"UP\");",
+                  "    pm.expect(j.database).to.eql(\"UP\");",
+                  "});",
+                  "pm.test(\"Performans NFR: Yanıt süresi < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "NFR 2: Katalog Yanıt Süresi < 500 ms (GET /api/v1/categories)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Performans NFR: Yanıt süresi < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "NFR 3: JWT + DB Talep Listesi Yanıt Süresi < 500 ms (GET /api/v1/requests)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Performans NFR: Yanıt süresi < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requests?scope=active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "requests"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "active"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "NFR 4: Admin Özet İstatistikleri Yanıt Süresi < 500 ms (GET /api/v1/admin/stats)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 OK\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Performans NFR: Yanıt süresi < 500 ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "stats"
               ]
             }
           }
